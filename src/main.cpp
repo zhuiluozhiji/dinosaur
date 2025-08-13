@@ -8,23 +8,29 @@
 using namespace sf;
 using namespace std;
 
-#define JUMP_DURATION 60
+#define FRAME_RATE 120
+#define JUMP_DURATION 0.75 * FRAME_RATE
 #define SPACE_SPAWN 10
 #define TREE_SPAWN 100
-#define GRAVITY 10
+#define GRAVITY (double)FRAME_RATE / 12
+#define V_TREE -FRAME_RATE / 12
+
 
 int main()
 {
     // create the window
     RenderWindow window(VideoMode(1500, 800), "My window");
-    window.setFramerateLimit(60); // limit the frame rate to 60 FPS
+    window.setFramerateLimit(FRAME_RATE); // limit the frame rate to 60 FPS
 //ground
     RectangleShape ground;
     ground.setSize(Vector2f(1500, 20));
     ground.setPosition(0, 600);
     ground.setFillColor(Color::Green);
 
-
+    int hp = 10;
+    RectangleShape hpBar;
+    hpBar.setPosition(10, 10);
+    hpBar.setFillColor(Color::Red);
 
 //dino
     int traceTimer = 0; // the whole jumping action
@@ -36,7 +42,7 @@ int main()
         cout << "加载dino图片失败！" << endl;
     }
     dino.setTexture(dinoTex);
-    dino.setScale(0.05f, 0.05f); // Scale down the dino sprite
+    dino.setScale(0.03f, 0.03f); // Scale down the dino sprite
     dino.setPosition(300.f - dino.getGlobalBounds().width / 2, ground.getPosition().y - dino.getGlobalBounds().height); // Center the dino sprite
 
 //tree
@@ -48,7 +54,7 @@ int main()
         cout << "加载tree图片失败！" << endl;
     }
     tree.setTexture(treeTex);
-    tree.setScale(0.1f, 0.1f); // Scale down the tree sprite
+    tree.setScale(0.03f, 0.03f); // Scale down the tree sprite
     tree.setPosition(900.f, ground.getPosition().y - tree.getGlobalBounds().height); // Center the tree sprite
     trees.push_back(tree);
     // run the program as long as the window is open
@@ -63,11 +69,11 @@ int main()
                 window.close();
         }
 //update
+        hpBar.setSize(Vector2f(hp * 40, 20));
 
 //tree
         for(size_t i = 0; i < trees.size(); ++i) {
-            cout << "tree!" << endl;
-            trees[i].move(-10.f, 0.f); // Move each tree to the left
+            trees[i].move(V_TREE, 0.f); // Move each tree to the left
             if(trees[i].getPosition().x < -trees[i].getGlobalBounds().width) {
                 trees.erase(trees.begin() + i); // Remove the tree if it goes off-screen
             }
@@ -82,20 +88,17 @@ int main()
         }
 
 //dino
-        if(jumpTimer < SPACE_SPAWN){// space
-            jumpTimer++;   
-        }
+
 
         if(traceTimer > 0) {// junping process
             if(traceTimer <= JUMP_DURATION / 2) {
-                dino.move(0.f, GRAVITY); // Move dino up
+                dino.move(0.f, GRAVITY * traceTimer / (JUMP_DURATION / 2)); // Move dino up
             } else {
-                dino.move(0.f, -GRAVITY); // Move dino down
+                dino.move(0.f, -GRAVITY * (traceTimer - JUMP_DURATION / 2) / (JUMP_DURATION / 2)); // Move dino down
             }
             traceTimer--;
         }
-        if(Keyboard::isKeyPressed(Keyboard::Space) && jumpTimer >= SPACE_SPAWN) {
-            jumpTimer = 0; // Reset jump timer
+        if(Keyboard::isKeyPressed(Keyboard::Space) &&  traceTimer == 0) {
             traceTimer = JUMP_DURATION;
 
 
@@ -103,7 +106,14 @@ int main()
         }
         
 
-
+//collison
+        for(size_t i = 0; i < trees.size(); ++i) {
+            if(dino.getGlobalBounds().intersects(trees[i].getGlobalBounds())) {
+                hp -= 1; // Reduce HP on collision
+                trees.erase(trees.begin() + i); // Remove the tree on collision
+                break; // Exit the loop after a collision
+            }
+        }
         // clear the window with black color
         window.clear(Color::Black);
 
@@ -113,6 +123,7 @@ int main()
         for(size_t i = 0; i < trees.size(); ++i) {
             window.draw(trees[i]);
         }
+        window.draw(hpBar);
 
 
         window.display();
