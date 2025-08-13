@@ -1,0 +1,3 @@
+/home/man567/code/dinosaur/build/CMakeFiles/main.dir
+/home/man567/code/dinosaur/build/CMakeFiles/edit_cache.dir
+/home/man567/code/dinosaur/build/CMakeFiles/rebuild_cache.dir
