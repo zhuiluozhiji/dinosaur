@@ -1,3 +1,4 @@
+// an interesting google game
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <cstddef>
 #include <iostream>
@@ -9,7 +10,7 @@ using namespace sf;
 using namespace std;
 
 #define FRAME_RATE 120
-#define JUMP_DURATION 0.75 * FRAME_RATE
+#define JUMP_DURATION 0.6 * FRAME_RATE
 #define SPACE_SPAWN 10
 #define TREE_SPAWN 100
 #define GRAVITY (double)FRAME_RATE / 12
@@ -27,6 +28,7 @@ int main()
     ground.setPosition(0, 600);
     ground.setFillColor(Color::Green);
 
+    int score = 0;
     int hp = 10;
     RectangleShape hpBar;
     hpBar.setPosition(10, 10);
